@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>WILD HUNTER</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Área principal do jogo -->
+  <main id="game-container">
+    <!-- Canvas 2D onde o mundo realista em pixel art, animais, projéteis e mira são renderizados -->
+    <canvas id="game-canvas" aria-label="Mapa 2D do jogo Wild Hunter"></canvas>
+
+    <!-- =========================================================
+         TELA / ABA INICIAL COM SELEÇÃO DE SKINS DO PERSONAGEM
+         ========================================================= -->
+    <section id="start-screen" class="start-screen" aria-label="Menu Inicial e Seleção de Skin">
+      <div class="start-card">
+        <div class="start-header">
+          <div class="start-logo-tag">EXPEDIÇÃO SELVAGEM</div>
+          <h1 class="start-title">WILD HUNTER</h1>
+          <p class="start-subtitle">Explore a floresta, cace espécies selvagens, venda suas presas e equipe o melhor arsenal.</p>
+        </div>
+
+        <div class="start-tabs" role="tablist">
+          <button type="button" class="start-tab-btn active" id="tab-btn-skins" data-start-tab="skins">SKINS DO CAÇADOR</button>
+          <button type="button" class="start-tab-btn" id="tab-btn-guide" data-start-tab="guide">GUIA &amp; CONTROLES</button>
+        </div>
+
+        <!-- Aba 1: Escolha de Skin -->
+        <div id="start-tab-skins" class="start-tab-content">
+          <div class="skin-layout">
+            <div class="skin-preview-box">
+              <canvas id="skin-preview-canvas" width="48" height="54" aria-label="Prévia da skin selecionada"></canvas>
+              <div id="skin-preview-name" class="skin-preview-name">Explorador Clássico</div>
+              <div id="skin-preview-desc" class="skin-preview-desc">Traje tradicional de campo em verde-oliva e chapéu de couro.</div>
+            </div>
+
+            <div id="skin-grid" class="skin-grid" aria-label="Lista de skins disponíveis">
+              <!-- Cards de skin gerados dinamicamente via script.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba 2: Guia rápido de controles e lojas -->
+        <div id="start-tab-guide" class="start-tab-content hidden">
+          <div class="guide-grid">
+            <div class="guide-item">
+              <strong>Movimentação</strong>
+              <span>Use <b>WASD</b> ou <b>Setas</b> (no celular, use o joystick esquerdo).</span>
+            </div>
+            <div class="guide-item">
+              <strong>Mira e Disparo</strong>
+              <span>Mire com o <b>Mouse</b> e clique (ou <b>Espaço</b>). No celular, toque na tela para mirar e use <b>ATIRAR</b>.</span>
+            </div>
+            <div class="guide-item">
+              <strong>Lojinha de Venda (Mercado)</strong>
+              <span>Pressione <b>M</b> ou clique em <b>Mercado</b> para vender animais abatidos e ganhar moedas.</span>
+            </div>
+            <div class="guide-item">
+              <strong>Loja de Armas (Armeiro)</strong>
+              <span>Pressione <b>L</b> ou clique em <b>Armeiro</b> para comprar novas armas e melhorar dano, alcance e recarga.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-footer">
+          <button id="play-btn" class="play-btn" type="button">JOGAR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         HUD SUPERIOR DURANTE O JOGO
+         ========================================================= -->
+    <header id="hud-minimal" class="hidden" aria-live="polite">
+      <div class="hud-badge">
+        <span class="hud-title">WILD HUNTER</span>
+        <span class="hud-divider">|</span>
+        <span id="hud-region" class="hud-region">Campos Abertos</span>
+        <span class="hud-divider">|</span>
+        <span class="hud-coins" title="Moedas disponíveis">Moedas: <strong id="hud-coins">0</strong></span>
+        <span class="hud-divider">|</span>
+        <span class="hud-bag" title="Animais na mochila para vender">Mochila: <strong id="hud-bag-count">0</strong></span>
+      </div>
+
+      <div class="hud-right">
+        <!-- Aba rápida da arma equipada -->
+        <button id="weapon-tab-btn" class="hud-action-btn weapon-tab-btn" type="button" aria-expanded="false" aria-controls="weapon-panel">
+          <span id="active-weapon-icon" class="weapon-mini-icon" aria-hidden="true"></span>
+          <span id="active-weapon-name">Arco de Caça</span>
+          <span class="tab-chevron">▼ Armas</span>
+        </button>
+
+        <!-- Lojinha de Vender Animais -->
+        <button id="market-tab-btn" class="hud-action-btn market-btn" type="button" aria-expanded="false" aria-controls="market-panel">
+          <span>Mercado</span>
+          <span id="market-badge" class="btn-badge">0</span>
+        </button>
+
+        <!-- Loja de Comprar e Melhorar Armas -->
+        <button id="armory-tab-btn" class="hud-action-btn armory-btn" type="button" aria-expanded="false" aria-controls="armory-panel">
+          <span>Armeiro</span>
+        </button>
+
+        <!-- Voltar à aba de skins -->
+        <button id="skin-menu-btn" class="hud-action-btn skin-btn" type="button" title="Trocar Skin do Personagem">
+          <span>Skins</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dica discreta no rodapé (apenas desktop) -->
+    <div id="controls-hint" class="hud-hint-bottom hidden">
+      Mover: <strong>WASD / Setas</strong> • Atirar: <strong>Clique / Espaço</strong> • Armas: <strong>1-5 / Tab</strong> • Mercado: <strong>M</strong> • Armeiro: <strong>L</strong>
+    </div>
+
+    <!-- =========================================================
+         ABA 1: SELETOR RÁPIDO DE ARMAS DESBLOQUEADAS
+         ========================================================= -->
+    <section id="weapon-panel" class="game-panel hidden" aria-label="Aba de Seleção de Armas">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-tab active">ARMAS EQUIPÁVEIS</span>
+        </div>
+        <button class="panel-close-btn" data-close-panel="weapon" type="button" aria-label="Fechar aba de armas">✕</button>
+      </div>
+      <div id="weapon-list" class="panel-list"></div>
+      <p class="panel-tip">
+        Atalhos: teclas <strong>1 a 5</strong> trocam rapidamente entre armas compradas.
+      </p>
+    </section>
+
+    <!-- =========================================================
+         ABA 2: LOJINHA DE VENDA DE ANIMAIS (MERCADO DE CAÇA)
+         ========================================================= -->
+    <section id="market-panel" class="game-panel hidden" aria-label="Lojinha de Venda de Animais">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-tab active">MERCADO DE CAÇA</span>
+          <span class="panel-coins-pill">Moedas: <strong id="market-coins">0</strong></span>
+        </div>
+        <button class="panel-close-btn" data-close-panel="market" type="button" aria-label="Fechar mercado">✕</button>
+      </div>
+
+      <div id="market-list" class="panel-list">
+        <!-- Lista de espécies com preços e botões de venda gerada via script.js -->
+      </div>
+
+      <div class="market-footer">
+        <div class="market-total">Total na mochila: <strong id="market-total-value">0</strong> moedas</div>
+        <button id="sell-all-btn" class="sell-all-btn" type="button">Vender Tudo</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 3: LOJA DE COMPRAR E MELHORAR ARMAS (ARMEIRO)
+         ========================================================= -->
+    <section id="armory-panel" class="game-panel hidden" aria-label="Loja de Armas e Melhorias">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-tab active">ARMEIRO &amp; MELHORIAS</span>
+          <span class="panel-coins-pill">Moedas: <strong id="armory-coins">0</strong></span>
+        </div>
+        <button class="panel-close-btn" data-close-panel="armory" type="button" aria-label="Fechar armeiro">✕</button>
+      </div>
+
+      <div id="armory-list" class="panel-list armory-list">
+        <!-- Armas para comprar e melhorar geradas via script.js -->
+      </div>
+    </section>
+
+    <!-- Controles táteis para dispositivos móveis -->
+    <div id="touch-controls" class="touch-controls hidden" aria-hidden="true">
+      <div id="joystick-base" class="joystick-base">
+        <div id="joystick-stick" class="joystick-stick"></div>
+      </div>
+    </div>
+
+    <div id="touch-controls-right" class="touch-controls-right hidden" aria-hidden="true">
+      <button id="touch-fire-btn" class="touch-fire-btn" type="button" aria-label="Atirar">
+        <span>ATIRAR</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Script principal sem módulos ES para funcionar diretamente via file:// -->
+  <script src="script.js" defer></script>
+</body>
+</html>
